@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <title>Checkout</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="author" content="">
+    <meta name="keywords" content="">
+    <meta name="description" content="">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-4bw+/aepP/YC94hEpVNVgiZdgIC5+VKNBQNGCHeKRQN+PtmoHDEXuppvnDJzQIu9" crossorigin="anonymous">
+
+    <link rel="stylesheet" type="text/css" href="{% static 'web/css/normalize.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'web/icomoon/icomoon.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'web/css/vendor.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'web/style.css' %}">
+
+</head>
+
+<body data-bs-spy="scroll" data-bs-target="#header" tabindex="0">
+
+<div id="header-wrap">
+
+    <div class="top-content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="social-links">
+                        <ul>
+                            <li>
+                                <a href="#"><i class="icon icon-facebook"></i></a>
+                            </li>
+                            <li>
+                                <a href="#"><i class="icon icon-twitter"></i></a>
+                            </li>
+                            <li>
+                                <a href="#"><i class="icon icon-youtube-play"></i></a>
+                            </li>
+                            <li>
+                                <a href="#"><i class="icon icon-behance-square"></i></a>
+                            </li>
+                        </ul>
+                    </div><!--social-links-->
+                </div>
+                <div class="col-md-6">
+                    <div class="right-element">
+                        {%if request.session.Name %}
+                        <a href="{% url 'user_logout' %}" class="user-account for-buy"><i
+                                class="icon icon-user"></i><span>Welcome {{request.session.Name}} / Logout</span></a>
+                        {% else %}
+                        <a href="{% url 'login' %}" class="user-account for-buy"><i
+                                class="icon icon-user"></i><span>Login</span></a>
+                        {% endif %}
+                        {% if request.session.Name %}
+                        <a href="{% url 'add_cart' %}" class="cart for-buy">
+                            <i class="icon icon-clipboard"></i>
+                            <span>Cart: ({{ cart_total }})</span>
+                        </a>
+                        {% endif %}
+
+                        <div class="action-menu">
+
+                            <div class="search-bar">
+                                <a href="#" class="search-button search-toggle" data-selector="#header-wrap">
+                                    <i class="icon icon-search"></i>
+                                </a>
+                                <form role="search" method="get" class="search-box">
+                                    <input class="search-field text search-input" placeholder="Search"
+                                           type="search">
+                                </form>
+                            </div>
+                        </div>
+
+                    </div><!--top-right-->
+                </div>
+
+            </div>
+        </div>
+    </div><!--top-content-->
+
+    <header id="header">
+        <div class="container-fluid">
+            <div class="row">
+
+                <div class="col-md-2">
+                    <div class="main-logo">
+                        <a href="index.html"><img src="{% static 'web/images/main-logo.png' %}" alt="logo"></a>
+                    </div>
+
+                </div>
+
+                <div class="col-md-10">
+
+                    <nav id="navbar">
+							<div class="main-menu stellarnav">
+								<ul class="menu-list">
+									<li class="menu-item active"><a href="{% url 'home_page' %}">Home</a></li>
+                                    <li class="menu-item"><a href="{% url 'about_page' %}" class="nav-link">About us</a></li>
+									<li class="menu-item has-sub">
+										<a class="nav-link">Categories</a>
+
+										<ul>
+											{% for i in category %}
+											<li class="active"><a href="{% url 'filtered_books' book_category=i.category_name %}">{{i.category_name}}</a></li>
+											{% endfor %}
+
+										</ul>
+
+									</li>
+
+									<li class="menu-item"><a href="{% url 'popular_books' %}" class="nav-link">Popular Books</a></li>
+									<li class="menu-item"><a href="{% url 'contact_us' %}" class="nav-link">Contact us</a></li>
+<!--									<li class="menu-item"><a href="#latest-blog" class="nav-link">Articles</a></li>-->
+<!--									<li class="menu-item"><a href="#download-app" class="nav-link">Download App</a></li>-->
+								</ul>
+
+								<div class="hamburger">
+									<span class="bar"></span>
+									<span class="bar"></span>
+									<span class="bar"></span>
+								</div>
+
+							</div>
+						</nav>
+
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+</div><!--header-wrap-->
+
+
+<div class="site-section py-5">
+    <div class="container">
+
+        <section class="py-5">
+            <div class="container">
+
+                <h2 class="text-center fw-bold mb-5">Checkout</h2>
+
+                <div class="row g-4">
+
+<!-- BILLING DETAILS -->
+<div class="col-lg-7">
+    <div class="p-4 border rounded bg-white shadow-sm">
+        <h3 class="mb-4 text-center">Billing Details</h3>
+
+        <form name="billingForm" method="POST" action="{% url 'checkout_save' %}" onsubmit="return billing_validation()">
+
+            {% csrf_token %}
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">First Name</label>
+                    <input type="text" class="form-control form-control-sm" name="first_name" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Last Name</label>
+                    <input type="text" class="form-control form-control-sm" name="last_name" required>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Country</label>
+                    <select class="form-control form-control-sm" name="country">
+                        <option value="India">India</option>
+                        <option value="France">France</option>
+                        <option value="Italy">Italy</option>
+                        <option value="Japan">Japan</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Street Address</label>
+                    <input type="text" class="form-control form-control-sm"
+                           name="address1" placeholder="House number and street name" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Address Line 2</label>
+                    <input type="text" class="form-control form-control-sm"
+                           name="address2" placeholder="Apartment, suite (optional)">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Town / City</label>
+                    <input type="text" class="form-control form-control-sm" name="city" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Postcode / ZIP</label>
+                    <input type="number" class="form-control form-control-sm" name="zipcode" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Phone</label>
+                    <input type="tel" class="form-control form-control-sm" name="phone" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Email Address</label>
+                    <input type="email" class="form-control form-control-sm" name="email" required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 py-3 mt-4">
+                Proceed to Payment
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+                    <!-- CART TOTALS -->
+                    <div class="col-lg-5">
+                        <div class="p-4 border rounded bg-white shadow-sm">
+                            <h4 class="text-center border-bottom pb-2 mb-4">Cart Totals</h4>
+
+                            <div class="d-flex justify-content-between mb-2 small">
+                                <span>Subtotal:</span>
+                                <strong>₹{{ subtotal }}</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between mb-2 small">
+                                <span>Delivery Charge:</span>
+                                <strong>₹{{ delivery_charge }}</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between border-top pt-3">
+                                <h5>Total:</h5>
+                                <h5 class="fw-bold text-primary">₹{{ total }}</h5>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+</body>
+<script>
+function billing_validation() {
+
+    let form = document.billingForm;
+
+    let first = form.first_name.value;
+    let last = form.last_name.value;
+    let address1 = form.address1.value;
+    let city = form.city.value;
+    let zip = form.zipcode.value;
+    let phone = form.phone.value;
+    let email = form.email.value;
+
+    // Empty checks
+    if (first == "" | first == null) {
+        alert("First name cannot be blank!");
+        return false;
+    }
+    else if (last == "" | last == null) {
+        alert("Last name cannot be blank!");
+        return false;
+    }
+    else if (address1 == "" | address1 == null) {
+        alert("Street address cannot be blank!");
+        return false;
+    }
+    else if (city == "" | city == null) {
+        alert("City cannot be blank!");
+        return false;
+    }
+    else if (zip == "" | zip == null) {
+        alert("ZIP code cannot be blank!");
+        return false;
+    }
+    else if (phone == "" | phone == null) {
+        alert("Phone number cannot be blank!");
+        return false;
+    }
+    else if (email == "" | email == null) {
+        alert("Email cannot be blank!");
+        return false;
+    }
+
+    // ZIP must be numbers only
+    if (isNaN(zip)) {
+        alert("ZIP code must contain only numbers!");
+        return false;
+    }
+
+    // Phone must be numbers only
+    if (isNaN(phone)) {
+        alert("Phone number must contain only numbers!");
+        return false;
+    }
+
+    // Optional: minimum phone length
+    if (phone.length < 10) {
+        alert("Phone number must be at least 10 digits!");
+        return false;
+    }
+
+    return true;
+}
+</script>
+
+</html>
